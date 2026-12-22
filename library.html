@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Bookshelf</title>
+<meta name="claude:search" content="A private, cozy personal bookshelf app for cataloguing a physical book collection. Add books with cover photos, search by title, author or book code, filter by genre, edit, delete and export a backup. Warm cream and brown design, like a digital reading journal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6efe3;--card:#fffaf1;--ink:#3e2f25;--soft:#7a6857;--line:#e6d9c3;--accent:#8a5a3b;--accent2:#b98b65;--sage:#b9c4a7;--rose:#e3b8aa;--sand:#e8d3a8;--sky:#b8c9d4;--shadow:0 6px 20px rgba(80,50,20,.12);--serif:'Cormorant Garamond',Georgia,serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#201a15;--card:#2c241d;--ink:#f1e6d4;--soft:#b9a78f;--line:#43372c;--accent:#d9a679;--accent2:#b98b65;--shadow:0 6px 20px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#201a15;--card:#2c241d;--ink:#f1e6d4;--soft:#b9a78f;--line:#43372c;--accent:#d9a679;--accent2:#b98b65;--shadow:0 6px 20px rgba(0,0,0,.4);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;min-height:100vh}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.bar{max-width:1150px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-size:1.7rem;font-weight:700;color:var(--accent);text-decoration:none;white-space:nowrap}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav a{padding:7px 14px;border-radius:99px;color:var(--soft);text-decoration:none;font-size:.92rem;white-space:nowrap;transition:.25s}
+nav a:hover{color:var(--ink);background:var(--line)}
+nav a.on{background:var(--accent);color:#fff8ee}
+main{max-width:1150px;margin:auto;padding:28px 20px 70px;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:34px 10px 14px}
+.hero h1{font-size:clamp(2.4rem,7vw,4.2rem);color:var(--ink)}
+.hero h1 em{color:var(--accent);font-style:italic}
+.hero p{color:var(--soft);max-width:520px;margin:12px auto 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:26px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-family:var(--serif);font-size:2.4rem;color:var(--accent);line-height:1}
+.stat span{font-size:.82rem;color:var(--soft)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:34px 0 14px;gap:10px}
+.sec h2{font-size:1.8rem}
+.sec a,.link{color:var(--accent);cursor:pointer;font-size:.9rem;text-decoration:none;background:none;border:0;padding:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px}
+.book{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 14px;box-shadow:var(--shadow);transition:transform .3s,box-shadow .3s;text-align:left;width:100%}
+.book:hover,.book:focus-visible{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 14px 28px rgba(80,50,20,.2);outline:none}
+.cov{aspect-ratio:2/3;border-radius:6px 10px 10px 6px;overflow:hidden;position:relative;box-shadow:inset 4px 0 6px rgba(0,0,0,.12),2px 3px 8px rgba(0,0,0,.18)}
+.cov img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center;height:100%;color:#4a3626;font-family:var(--serif);font-weight:700;font-size:1.1rem;line-height:1.2}
+.ph small{font-family:var(--sans);font-weight:400;font-size:.7rem;margin-top:8px;opacity:.8}
+.book h3{font-size:1.12rem;margin-top:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.book p{margin:2px 0 0;font-size:.8rem;color:var(--soft)}
+.tag{display:inline-block;margin-top:6px;font-size:.7rem;padding:2px 9px;border-radius:99px;background:var(--line);color:var(--soft)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:12px}
+.wall .cov{cursor:pointer;transition:transform .25s}.wall .cov:hover{transform:translateY(-5px) scale(1.04)}
+.shelf{height:10px;border-radius:4px;background:linear-gradient(var(--accent2),var(--accent));opacity:.55;margin:2px 0 22px}
+.tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:18px 0 8px}
+@media(max-width:640px){.tools{grid-template-columns:1fr 1fr}.tools .s{grid-column:1/-1}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}}
+input,select,textarea{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);outline:none;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+textarea{min-height:110px;resize:vertical}
+.btn{cursor:pointer;border:0;border-radius:99px;padding:11px 22px;background:var(--accent);color:#fff8ee;font-weight:500;transition:.25s;text-decoration:none;display:inline-block}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.btn.alt{background:var(--line);color:var(--ink)}.btn.danger{background:#a4473b}
+.count{color:var(--soft);font-size:.88rem;margin:4px 2px 16px}
+.empty{text-align:center;padding:60px 20px;color:var(--soft);background:var(--card);border:1px dashed var(--line);border-radius:18px}
+.empty .big{font-size:3rem}
+form{display:grid;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow);max-width:780px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+label{font-size:.82rem;color:var(--soft);display:grid;gap:6px;font-weight:500}
+.up{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.up .cov{width:110px;flex:none;background:var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{cursor:pointer;border:0;border-radius:99px;padding:10px 18px;font-size:.95rem;color:#4a3626;transition:.25s}
+.chip:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.chip b{margin-left:6px;opacity:.7}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(40,25,10,.55);display:flex;align-items:center;justify-content:center;padding:18px;animation:fade .25s}
+.sheet{background:var(--card);border-radius:22px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:26px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.det{display:grid;grid-template-columns:220px 1fr;gap:26px}
+@media(max-width:640px){.det{grid-template-columns:1fr}.det .cov{max-width:200px;margin:auto}}
+.det h2{font-size:2.1rem}
+dl{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin:16px 0;font-size:.92rem}
+dt{color:var(--soft)}dd{margin:0}
+.x{position:absolute;right:14px;top:10px;background:none;border:0;font-size:1.8rem;cursor:pointer;color:var(--soft)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 22px;border-radius:99px;z-index:60;animation:fade .3s;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+.card p{color:var(--soft);margin:6px 0 14px}
+.ft{text-align:center;color:var(--soft);font-size:.8rem;padding:30px 0 10px;font-family:var(--serif);font-style:italic;font-size:1rem}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="#home">📚 My Bookshelf</a>
+<nav id="nav"><a href="#home" data-v="home">Home</a><a href="#books" data-v="books">My Books</a><a href="#add" data-v="add">Add a Book</a><a href="#genres" data-v="genres">Genres</a><a href="#about" data-v="about">About My Collection</a></nav></div></header>
+<main id="app"></main>
+<div id="layer"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAL=['#e3b8aa','#b9c4a7','#e8d3a8','#b8c9d4','#d8c1d6','#f0cfa8','#c9d6c0'];
+const pal=s=>PAL[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length];
+let books=[],mem=false,db=null,F={q:'',genre:'',sort:'new'},editing=null,pendingCover=undefined;
+
+/* ---------- storage (IndexedDB) ---------- */
+function openDB(){return new Promise((res,rej)=>{try{const r=indexedDB.open('my-bookshelf',1);r.onupgradeneeded=()=>r.result.createObjectStore('books',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+const tx=(m,fn)=>new Promise((res,rej)=>{if(!db)return res();const t=db.transaction('books',m),s=t.objectStore('books');const q=fn(s);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)});
+const dbAll=()=>tx('readonly',s=>s.getAll());
+const dbPut=b=>tx('readwrite',s=>s.put(b));
+const dbDel=id=>tx('readwrite',s=>s.delete(id));
+async function init(){try{db=await openDB();books=(await dbAll())||[]}catch(e){mem=true;db=null}render()}
+async function save(b){const i=books.findIndex(x=>x.id===b.id);i>=0?books[i]=b:books.push(b);try{await dbPut(b)}catch(e){toast('Could not save to this browser’s storage')}}
+function nextId(){const n=books.reduce((m,b)=>Math.max(m,parseInt(String(b.id).replace(/\D/g,''))||0),0)+1;return 'BK-'+String(n).padStart(4,'0')}
+
+/* ---------- helpers ---------- */
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+const genres=()=>{const m={};books.forEach(b=>{const g=(b.genre||'').trim();if(g)m[g]=(m[g]||0)+1});return m};
+function cover(b,cls=''){return `<div class="cov ${cls}">${b.cover?`<img src="${b.cover}" alt="Cover of ${esc(b.title)}" loading="lazy">`:`<div class="ph" style="background:${pal(b.title)}">${esc(b.title)}<small>${esc(b.author||'')}</small></div>`}</div>`}
+function card(b){return `<button class="book" data-open="${esc(b.id)}">${cover(b)}<h3>${esc(b.title)}</h3><p>${esc(b.author||'Unknown author')}</p>${b.genre?`<span class="tag">${esc(b.genre)}</span>`:''}</button>`}
+const recent=n=>[...books].sort((a,b)=>b.added-a.added).slice(0,n);
+function resize(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(file)})}
+
+/* ---------- views ---------- */
+const V={};
+V.home=()=>{const g=Object.keys(genres()).length,r=recent(6);
+return `<section class="hero"><h1>Your little <em>world</em> of books.</h1><p>A quiet corner for every book you own: find any title in a moment.</p></section>
+<div class="stats"><div class="stat"><b>${books.length}</b><span>books in my collection</span></div><div class="stat"><b>${g}</b><span>genres</span></div><div class="stat"><b>${new Set(books.map(b=>(b.author||'').trim()).filter(Boolean)).size}</b><span>authors</span></div></div>
+${books.length?`<div class="sec"><h2>Recently added</h2><a href="#books">See all →</a></div><div class="grid">${r.map(card).join('')}</div>
+<div class="sec"><h2>The whole shelf</h2></div><div class="wall">${[...books].sort((a,b)=>a.title.localeCompare(b.title)).map(b=>`<div data-open="${esc(b.id)}" title="${esc(b.title)}">${cover(b)}</div>`).join('')}</div><div class="shelf"></div>`
+:`<div class="empty"><div class="big">📖</div><h2>Your shelf is waiting</h2><p>Add your first book to begin.</p><a class="btn" href="#add">Add a Book</a></div>`}
+<div class="ft">“A room without books is like a body without a soul.”</div>`};
+V.books=()=>{const gs=Object.keys(genres()).sort();
+return `<div class="sec"><h2>My Books</h2><a href="#add">+ Add a book</a></div>
+<div class="tools"><input class="s" id="q" type="search" placeholder="Search title, author or book code…" value="${esc(F.q)}" aria-label="Search">
+<select id="g" aria-label="Genre"><option value="">All genres</option>${gs.map(x=>`<option ${F.genre===x?'selected':''} value="${esc(x)}">${esc(x)}</option>`).join('')}</select>
+<select id="so" aria-label="Sort"><option value="new" ${F.sort==='new'?'selected':''}>Recently added</option><option value="az" ${F.sort==='az'?'selected':''}>Title A–Z</option><option value="za" ${F.sort==='za'?'selected':''}>Title Z–A</option></select></div>
+<div class="count" id="cnt"></div><div id="res"></div>`};
+function results(){const q=F.q.trim().toLowerCase();let l=books.filter(b=>(!F.genre||b.genre===F.genre)&&(!q||[b.title,b.author,b.id].some(x=>String(x||'').toLowerCase().includes(q))));
+l.sort(F.sort==='az'?(a,b)=>a.title.localeCompare(b.title):F.sort==='za'?(a,b)=>b.title.localeCompare(a.title):(a,b)=>b.added-a.added);
+$('#cnt').textContent=q||F.genre?(l.length?`${l.length} of ${books.length} books · yes, you own ${l.length===1?'it':'these'}`:'No matches: you don’t seem to own this one.'):`${books.length} book${books.length===1?'':'s'}`;
+$('#res').innerHTML=l.length?`<div class="grid">${l.map(card).join('')}</div>`:`<div class="empty"><div class="big">🔍</div><p>${books.length?'Nothing on your shelf matches that search.':'No books yet.'}</p></div>`}
+V.add=()=>{const b=editing?books.find(x=>x.id===editing):null;if(editing&&!b)editing=null;const v=k=>esc(b?b[k]:'');pendingCover=undefined;
+return `<div class="sec"><h2>${b?'Edit book':'Add a Book'}</h2></div>
+<form id="f"><div class="up"><div class="cov" id="pv">${b?cover(b).replace(/^<div class="cov ">|<\/div>$/g,''):'<div class="ph" style="background:var(--line)">No cover<small>chosen yet</small></div>'}</div>
+<div><label>Cover photo<input type="file" id="file" accept="image/*"></label><button type="button" class="link" id="rmc" style="margin-top:8px">Remove cover</button></div></div>
+<label>Book name *<input name="title" required value="${v('title')}" placeholder="e.g. Pride and Prejudice"></label>
+<div class="row"><label>Author<input name="author" value="${v('author')}"></label><label>Genre<input name="genre" list="gl" value="${v('genre')}" placeholder="Fiction, Poetry…"><datalist id="gl">${Object.keys(genres()).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label></div>
+<div class="row"><label>Translator<input name="translator" value="${v('translator')}"></label><label>Publisher / Publication<input name="publisher" value="${v('publisher')}"></label></div>
+<div class="row"><label>Price<input name="price" value="${v('price')}" placeholder="e.g. 350"></label><label>Book code<input value="${b?esc(b.id):'Automatically generated'}" disabled></label></div>
+<label>Description / Summary<textarea name="desc">${v('desc')}</textarea></label>
+<div class="acts"><button class="btn" type="submit">${b?'Save changes':'Add to my shelf'}</button><a class="btn alt" href="#books" id="cancel">Cancel</a></div></form>`};
+V.genres=()=>{const g=genres(),k=Object.keys(g).sort();
+return `<div class="sec"><h2>Genres</h2></div>${k.length?`<div class="chips">${k.map(x=>`<button class="chip" style="background:${pal(x)}" data-genre="${esc(x)}">${esc(x)}<b>${g[x]}</b></button>`).join('')}</div><p class="count" style="margin-top:18px">Tap a genre to see those books.</p>`:'<div class="empty"><div class="big">🏷️</div><p>Genres appear here once you add books with a genre.</p></div>'}`};
+V.about=()=>{const g=genres(),top=Object.entries(g).sort((a,b)=>b[1]-a[1])[0],first=[...books].sort((a,b)=>a.added-b.added)[0];
+return `<div class="sec"><h2>About My Collection</h2></div>
+<div class="stats"><div class="stat"><b>${books.length}</b><span>books</span></div><div class="stat"><b>${Object.keys(g).length}</b><span>genres</span></div><div class="stat"><b>${new Set(books.map(b=>(b.publisher||'').trim()).filter(Boolean)).size}</b><span>publishers</span></div></div>
+<div class="card"><h3>Reading journal</h3><p>${books.length?`Your most-loved genre is <b>${esc(top?top[0]:'—')}</b>${top?` (${top[1]} books)`:''}. The first book on your shelf was <b>${esc(first.title)}</b>.`:'Nothing here yet. Your story starts with the first book.'}</p></div>
+<div class="card"><h3>Backup &amp; restore</h3><p>Your books live in this browser. Download a backup now and then to keep them safe, and restore it any time.</p>
+<div class="acts"><button class="btn" data-act="exp-json">Export backup (JSON)</button><button class="btn alt" data-act="exp-csv">Export list (CSV)</button><label class="btn alt" style="cursor:pointer;display:inline-block">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+${mem?'<p style="color:#a4473b">Browser storage is unavailable, so books will be lost when you close this page. Please export often.</p>':''}</div>`};
+
+/* ---------- router ---------- */
+function render(){const v=(location.hash.slice(1)||'home');const view=V[v]?v:'home';
+document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
+if(view!=='add')editing=null;
+$('#app').innerHTML=V[view]();$('#app').style.animation='none';void $('#app').offsetWidth;$('#app').style.animation='';
+if(view==='books')results();if(view==='add')bindForm();
+window.scrollTo(0,0)}
+addEventListener('hashchange',render);
+
+/* ---------- form ---------- */
+function bindForm(){const f=$('#f');
+$('#file').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{pendingCover=await resize(fl);$('#pv').innerHTML=`<img src="${pendingCover}" alt="Cover preview">`}catch(x){toast('That image could not be read')}};
+$('#rmc').onclick=()=>{pendingCover=null;$('#file').value='';$('#pv').innerHTML='<div class="ph" style="background:var(--line)">No cover<small>chosen yet</small></div>'};
+f.onsubmit=async e=>{e.preventDefault();const d=new FormData(f),t=String(d.get('title')).trim();if(!t){toast('Please enter the book name');return}
+const old=editing?books.find(x=>x.id===editing):null;
+const b={id:old?old.id:nextId(),title:t,author:d.get('author').trim(),genre:d.get('genre').trim(),translator:d.get('translator').trim(),publisher:d.get('publisher').trim(),price:d.get('price').trim(),desc:d.get('desc').trim(),cover:pendingCover!==undefined?pendingCover:(old?old.cover:null),added:old?old.added:Date.now()};
+await save(b);toast(old?'Changes saved':`Added “${t}” · ${b.id}`);editing=null;location.hash='#books'}}
+
+/* ---------- modals ---------- */
+const layer=$('#layer');
+function modal(html){layer.innerHTML=`<div class="modal" data-close><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`}
+const close=()=>layer.innerHTML='';
+function detail(id){const b=books.find(x=>x.id===id);if(!b)return;
+const row=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
+modal(`<button class="x" data-close aria-label="Close">×</button><div class="det">${cover(b)}<div><h2>${esc(b.title)}</h2><p style="color:var(--soft);margin:6px 0 0">${esc(b.author||'Unknown author')}</p>
+<dl>${row('Book code',b.id)}${row('Genre',b.genre)}${row('Translator',b.translator)}${row('Publisher',b.publisher)}${row('Price',b.price)}${row('Added',new Date(b.added).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}))}</dl>
+${b.desc?`<p style="white-space:pre-wrap">${esc(b.desc)}</p>`:''}
+<div class="acts"><button class="btn" data-edit="${esc(b.id)}">Edit</button><button class="btn danger" data-del="${esc(b.id)}">Delete</button></div></div></div>`)}
+function confirmDel(id){const b=books.find(x=>x.id===id);if(!b)return;
+modal(`<h2>Remove this book?</h2><p>“${esc(b.title)}” will be permanently deleted from your shelf. This cannot be undone.</p><div class="acts"><button class="btn danger" data-yes="${esc(id)}">Yes, delete</button><button class="btn alt" data-close>Keep it</button></div>`)}
+
+/* ---------- export / import ---------- */
+async function out(name,data,mime){let d=null;try{const c=await claude.use('downloads');if(c){await c.save({filename:name,data});toast('Backup saved');return}}catch(e){if(e&&e.code==='cancelled')return}
+modal(`<button class="x" data-close aria-label="Close">×</button><h2>Copy your backup</h2><p style="color:var(--soft)">Downloads aren’t available here. Copy this text and save it in a file named <b>${esc(name)}</b>.</p><textarea id="bk" readonly style="min-height:200px;font-family:monospace;font-size:.75rem">${esc(data)}</textarea><div class="acts"><button class="btn" data-copy>Copy to clipboard</button></div>`)}
+function exportJSON(){out(`my-bookshelf-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'my-bookshelf',version:1,exported:new Date().toISOString(),books},null,1))}
+function exportCSV(){const h=['id','title','author','genre','translator','publisher','price','desc'],q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';out('my-bookshelf-list.csv',[h.join(','),...books.map(b=>h.map(k=>q(b[k])).join(','))].join('\n'))}
+async function importFile(file){try{const j=JSON.parse(await file.text()),l=Array.isArray(j)?j:j.books;if(!Array.isArray(l))throw 0;let n=0;
+for(const x of l){if(!x||!x.title)continue;await save({id:x.id||nextId(),title:String(x.title),author:x.author||'',genre:x.genre||'',translator:x.translator||'',publisher:x.publisher||'',price:x.price||'',desc:x.desc||'',cover:x.cover||null,added:x.added||Date.now()});n++}
+toast(`Restored ${n} book${n===1?'':'s'}`);render()}catch(e){toast('That file doesn’t look like a bookshelf backup')}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let el;
+if((el=c('[data-yes]'))){const id=el.dataset.yes;books=books.filter(b=>b.id!==id);dbDel(id).catch(()=>{});close();toast('Book deleted');render();return}
+if((el=c('[data-del]'))){confirmDel(el.dataset.del);return}
+if((el=c('[data-edit]'))){editing=el.dataset.edit;close();if(location.hash==='#add')render();else location.hash='#add';return}
+if((el=c('[data-open]'))){detail(el.dataset.open);return}
+if((el=c('[data-genre]'))){F.genre=el.dataset.genre;F.q='';location.hash='#books';return}
+if(c('[data-copy]')){const a=$('#bk');a.select();try{navigator.clipboard.writeText(a.value).then(()=>toast('Copied'),()=>{document.execCommand('copy');toast('Copied')})}catch(x){document.execCommand('copy');toast('Copied')}return}
+if((el=c('[data-act]'))){el.dataset.act==='exp-json'?exportJSON():exportCSV();return}
+if(c('[data-close]')&&(t.matches('[data-close]')||t.closest('button[data-close]')))close()});
+document.addEventListener('input',e=>{if(e.target.id==='q'){F.q=e.target.value;results()}});
+document.addEventListener('change',e=>{if(e.target.id==='g'){F.genre=e.target.value;results()}if(e.target.id==='so'){F.sort=e.target.value;results()}if(e.target.id==='imp'&&e.target.files[0])importFile(e.target.files[0])});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+init();
+</script>
+</body>
+</html>
